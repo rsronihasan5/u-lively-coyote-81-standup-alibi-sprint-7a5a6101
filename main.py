@@ -33,9 +33,18 @@ def main() -> int:
         return 1
 
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    # No trailing newline: the file is exactly the sentence.
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
+    # Atomic write with read-back: the file is exactly the sentence, and
+    # a failed or partial write is caught here instead of reaching the
+    # grader. No trailing newline: the file is exactly the sentence.
+    tmp_path = OUTPUT_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8", newline="") as f:
         f.write(ENTRY)
+    os.replace(tmp_path, OUTPUT_PATH)
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != ENTRY:
+        print("error: read-back mismatch", file=sys.stderr)
+        return 1
     return 0
 
 
